@@ -1,0 +1,173 @@
+openapi: 3.0.3
+info:
+  title: Corner Shop API
+  version: 1.2.0
+  description: A small example API for a shop with products, orders and refunds.
+servers:
+  - url: https://api.example.com/{version}
+    variables:
+      version:
+        default: v1
+tags:
+  - name: products
+    description: What the shop sells
+  - name: orders
+    description: Customer orders
+  - name: refunds
+    description: Money back on orders
+security:
+  - bearerAuth: []
+paths:
+  /products:
+    get:
+      tags: [products]
+      operationId: listProducts
+      summary: List products
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - name: category
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: A page of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Product' }
+  /products/{productId}:
+    parameters:
+      - name: productId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [products]
+      operationId: getProduct
+      summary: Get one product
+      responses:
+        '200':
+          description: The product
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /orders:
+    post:
+      tags: [orders]
+      operationId: createOrder
+      summary: Place an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewOrder' }
+      responses:
+        '201':
+          description: Order created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+  /orders/{orderId}:
+    get:
+      tags: [orders]
+      operationId: getOrder
+      summary: Get an order with its items
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+  /orders/{orderId}/refunds:
+    post:
+      tags: [refunds]
+      operationId: refundOrder
+      summary: Refund all or part of an order
+      description: Partial refunds need a list of order item ids.
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+                itemIds: { type: array, items: { type: string } }
+      responses:
+        '200':
+          description: Refund started
+  /legacy/stock:
+    get:
+      tags: [products]
+      deprecated: true
+      summary: Old stock endpoint, use /products instead
+      responses:
+        '200': { description: ok }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1 }
+  responses:
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Error:
+      type: object
+      properties:
+        message: { type: string }
+    Product:
+      type: object
+      required: [id, name, price]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        price: { type: number }
+        related:
+          type: array
+          items: { $ref: '#/components/schemas/Product' }
+    OrderItem:
+      type: object
+      properties:
+        id: { type: string }
+        product: { $ref: '#/components/schemas/Product' }
+        quantity: { type: integer }
+    NewOrder:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId: { type: string }
+              quantity: { type: integer }
+    Order:
+      type: object
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [pending, paid, shipped, refunded] }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/OrderItem' }

@@ -1,0 +1,39 @@
+{
+  "swagger": "2.0",
+  "info": { "title": "Pet Clinic API", "version": "0.9" },
+  "host": "clinic.example.com",
+  "basePath": "/api",
+  "schemes": ["https"],
+  "securityDefinitions": { "apiKey": { "type": "apiKey", "in": "header", "name": "X-API-Key" } },
+  "paths": {
+    "/pets": {
+      "get": {
+        "tags": ["pets"],
+        "operationId": "listPets",
+        "summary": "List pets",
+        "parameters": [{ "name": "species", "in": "query", "type": "string", "enum": ["dog", "cat"] }],
+        "responses": { "200": { "description": "Pets", "schema": { "type": "array", "items": { "$ref": "#/definitions/Pet" } } } }
+      },
+      "post": {
+        "tags": ["pets"],
+        "operationId": "addPet",
+        "summary": "Register a new pet",
+        "parameters": [{ "name": "pet", "in": "body", "required": true, "schema": { "$ref": "#/definitions/Pet" } }],
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/visits/{visitId}": {
+      "get": {
+        "tags": ["visits"],
+        "operationId": "getVisit",
+        "summary": "Get a vet visit",
+        "parameters": [{ "name": "visitId", "in": "path", "required": true, "type": "integer" }],
+        "responses": { "200": { "description": "Visit", "schema": { "$ref": "#/definitions/Visit" } } }
+      }
+    }
+  },
+  "definitions": {
+    "Pet": { "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string" }, "species": { "type": "string" } } },
+    "Visit": { "type": "object", "properties": { "id": { "type": "integer" }, "pet": { "$ref": "#/definitions/Pet" }, "notes": { "type": "string" } } }
+  }
+}
