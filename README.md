@@ -1,7 +1,5 @@
 # MCP server that gives Claude, Codex and Cursor your real API endpoints and schemas from an OpenAPI or Swagger spec.
 
-Give Claude, Codex, Cursor or any other MCP client a proper look at your API.
-
 Point it at a Swagger or OpenAPI spec (file or URL) and your AI assistant can find the right endpoint, read its parameters and schemas, and stop guessing field names. Works with Swagger 2.0 and OpenAPI 3.x, JSON or YAML.
 
 ## Why I built this
