@@ -29,7 +29,7 @@ Self-referencing schemas (a `Product` with `related: Product[]`) stop at a depth
 Needs Node 18 or newer.
 
 ```bash
-git clone https://github.com/<you>/openapi-context-mcp.git
+git clone https://github.com/chiragmsc/openapi-context-mcp.git
 cd openapi-context-mcp
 npm install
 ```
